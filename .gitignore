@@ -1,0 +1,55 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+#package-lock.json? # keep if you want deterministic installs, remove this line to ignore
+
+# Build output
+/dist/
+/build/
+/lib/
+/out/
+/*.tgz
+*.log
+
+# TypeScript
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Bundlers & caches
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.next/
+.vite/
+.cache-loader
+
+# Editor/IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Misc
+.eslintcache
+/.pnp.*
+yarn-error.log

@@ -1,0 +1,45 @@
+# Node + TypeScript .dockerignore
+
+# dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# build outputs
+dist
+build
+coverage
+
+# environment / local files
+.env
+.env.*.local
+.env.local
+
+# editor / OS files
+.DS_Store
+.vscode
+.idea
+*.swp
+*.swo
+*.iml
+
+# TypeScript cache
+*.tsbuildinfo
+
+# archives / packages
+*.tgz
+
+# git
+.git
+.gitignore
+
+# caches
+.cache
+.cache-loader
+
+# private keys / certs
+*.key
+*.pem
+*.crt
