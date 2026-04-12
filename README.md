@@ -4,7 +4,20 @@ Backend em Node.js com TypeScript para exemplo de projeto.
 
 Este projeto de exemplo configura um app modelo utilizando node com typescript, sequelize rodando em um container docker. 
 
-Este projeto possui uma única rota chamada /user a qual lista dados de uma model e tabela chamada user. Utilize-a como exemplo para criar as demais models, services, controllers e routes.
+Este projeto possui as seguintes rotas:
+
+**Autenticação** (`/auth`) — sem autenticação:
+- `POST /auth` — autentica o usuário e retorna access token e refresh token
+- `POST /auth/refresh` — renova o access token a partir de um refresh token válido
+
+**Usuários** (`/user`) — requer autenticação via JWT:
+- `GET /user` — lista todos os usuários
+- `GET /user/:id` — retorna um usuário pelo ID
+- `POST /user` — cria um novo usuário
+- `POST /user/search` — busca usuários com filtros
+- `PUT /user/:id` — atualiza os dados de um usuário
+
+Utilize estas rotas como exemplo para criar novas models, services, controllers e routes.
 
 ## Requisitos
 - Node.js >= 16
@@ -123,28 +136,31 @@ npx sequelize db:create
 Para atualizações no modelo de dados é necessário o uso das migrations. Veja pasta migrations na raiz do projeto
 
 1. Gerar Migration
-
-`` npx sequelize-cli migration:generate --name create-users;  
+```bash
+npx sequelize-cli migration:generate --name create-users;  
+```
 
 2. Executar as Migrations
-
-``npx sequelize-cli db:migrate
+```bash
+npx sequelize-cli db:migrate
+```
 
 3. Desfazer  ultima migration
-
-``npx sequelize-cli db:migrate:undo
+```bash
+npx sequelize-cli db:migrate:undo
+```
 
 4. Desfazer todas as migrations
-
-``npx sequelize-cli db:migrate:undo:all
-
+```bash
+npx sequelize-cli db:migrate:undo:all
+```
 
 ## Contribuição
 Abra issues e PRs. Siga as regras de estilo e testes.
 
 ## Licença
 
-Copyright 2026 <COPYRIGHT HOLDER>
+Copyright 2026 <BTLS Consultoria e Serviços Especializados LTDA>
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
