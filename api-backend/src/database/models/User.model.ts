@@ -34,7 +34,7 @@ User.init({
         type: sequelize.STRING,
         allowNull: false
     },
-    password_hash: {
+    passwordHash: {
         type: sequelize.STRING,
         allowNull: false
     },
