@@ -19,19 +19,49 @@ npm install
 ```
 
 ## Variáveis de ambiente
-TODO: ajustar variaveis de ambiente no arquivo .env e popular o docker-compose
 
 Crie um arquivo `.env` baseado em `.env.example`:
-```
-PORT=3000
-DB_USER=root
-DB_PASSWORD=example
-DB_NAME=mydb
-DB_HOST=db
-JWT_SECRET=n2lfqKqxDxMkLxiYYz7KBAVqzMzZuAvn
 
+```env
+# Banco de dados (MySQL)
+DB_USER=root              # Usuário do banco de dados
+DB_PASSWORD=example       # Senha do banco de dados
+DB_NAME=mydb              # Nome do banco de dados
+DB_HOST=db                # Host do banco (use 'db' para Docker, 'localhost' para local)
 
+# Autenticação JWT
+JWT_SECRET=               # Chave secreta para assinar os access tokens
+JWT_REFRESH_SECRET=       # Chave secreta para assinar os refresh tokens
+JWT_EXPIRES_IN=2h         # Tempo de expiração do access token (ex: 2h, 1d)
 ```
+
+> **Atenção:** Nunca commite o arquivo `.env` com valores reais. Utilize senhas e segredos fortes em produção.
+
+## Criptografia de senhas (Argon2)
+
+Este projeto utiliza [Argon2](https://github.com/ranisalt/node-argon2) — vencedor da Password Hashing Competition — para armazenar senhas com segurança. Senhas nunca são salvas em texto puro no banco de dados.
+
+### Fluxo de cadastro / atualização
+
+1. O cliente envia a senha em texto puro via HTTPS.
+2. O `user.service.ts` chama `argon2.hash(password)` antes de persistir o registro.
+3. O hash gerado (formato `$argon2id$...`) é armazenado na coluna `password_hash` da tabela `users`.
+
+### Fluxo de autenticação (login)
+
+1. O cliente envia e-mail e senha.
+2. O `auth.service.ts` busca o usuário pelo e-mail e chama `argon2.verify(user.passwordHash, password)`.
+3. O Argon2 extrai os parâmetros de custo do próprio hash e recalcula internamente — **não é necessário armazenar salt separadamente**.
+4. Se a verificação passar, são gerados um *access token* (JWT de curta duração, controlado por `JWT_EXPIRES_IN`) e um *refresh token* (assinado com `JWT_REFRESH_SECRET`).
+
+### Por que Argon2?
+
+| Característica | Argon2 |
+|---|---|
+| Resistente a GPU/ASIC | Sim (uso intensivo de memória) |
+| Salt automático | Sim (embutido no hash) |
+| Variante padrão | `argon2id` (combina resistência a side-channel e GPU) |
+| Algoritmo recomendado por | OWASP, NIST |
 
 ## Scripts úteis
 ```bash

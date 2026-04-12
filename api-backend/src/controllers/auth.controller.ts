@@ -9,10 +9,10 @@ class AuthController {
 
         try {
 
-            if (!req.body || !req.body.username || !req.body.password) {
-                return res.status(400).json({ message: "username e password são obrigatórios ou Content-type inválido" });
+            if (!req.body || !req.body.email || !req.body.password) {
+                return res.status(400).json({ message: "email e password são obrigatórios ou Content-type inválido" });
             }
-            const result = await this.authService.authenticate(req.body.username, req.body.password);
+            const result = await this.authService.authenticate(req.body.email, req.body.password);
             return res.status(result.status).json(result.data);
         } catch (error) {
             next(error);

@@ -6,8 +6,8 @@ import jwt from 'jsonwebtoken';
 class AuthService {
     private model: ModelStatic<User> = User;
 
-    public async authenticate(username: string, password: string) {
-        const user = await this.model.findOne({ where: { username } });
+    public async authenticate(email: string, password: string) {
+        const user = await this.model.findOne({ where: { email } });
         if (!user) {
             return { status: 404, data: { message: "User not found" } };
         }
