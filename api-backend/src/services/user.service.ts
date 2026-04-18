@@ -1,15 +1,22 @@
 import { ModelStatic, CreationAttributes, WhereOptions } from "sequelize";
 import User from "../database/models/User.model";
 import { UserFilters } from "../types/user.types";
-import { operatorMap } from "../types/filters";
+import { operatorMap, PaginationFilters } from "../types/filters";
 import argon2 from 'argon2';
 
 
 class UserService {
     private model: ModelStatic<User> = User;
 
-    public async get() {
-        const users = await this.model.findAll();
+    public async get(pagination: PaginationFilters) {
+        //const users = await this.model.findAll();
+        const users = await this.model.findAndCountAll({
+            offset: pagination?.offset,
+            limit: pagination?.limit,
+        });
+
+        console.log(pagination);
+
         return { status: 200, data: users };
     }
 
@@ -27,13 +34,13 @@ class UserService {
 
 
         user.passwordHash = await argon2.hash(user.passwordHash).catch(err => {
-            console.error("Error hashing password:", err);
+
             throw new Error("Error hashing password");
         });
 
 
         const newUser = await this.model.create(user).catch(err => {
-            console.error("Error creating user:", err);
+
             throw new Error("Error creating user");
         });
 
@@ -62,25 +69,28 @@ class UserService {
     }
 
 
-    public async search(filter: UserFilters) {
+    public async search(filter: UserFilters, pagination?: PaginationFilters) {
         const where: WhereOptions = {};
 
-        if (filter.nome !== undefined) {
-            const op = operatorMap[filter.nomeOper ?? 'eq'];
-            where['nome'] = { [op]: filter.nome };
+
+        const filterFields = ['id', 'nome', 'email', 'username'] as const;
+
+        for (const field of filterFields) {
+            if (filter[field] === undefined) continue;
+            const operKey = `${field}Oper` as keyof UserFilters;
+            const op = operatorMap[(filter[operKey] as string ?? 'eq') as keyof typeof operatorMap];
+            where[field] = { [op]: filter[field] };
         }
 
-        if (filter.email !== undefined) {
-            const op = operatorMap[filter.emailOper ?? 'eq'];
-            where['email'] = { [op]: filter.email };
-        }
+        //const users = await this.model.findAll({ where });
 
-        if (filter.username !== undefined) {
-            const op = operatorMap[filter.usernameOper ?? 'eq'];
-            where['username'] = { [op]: filter.username };
-        }
+        const users = await this.model.findAndCountAll({
+            offset: pagination?.offset,
+            limit: pagination?.limit,
+            where: where
+        });
 
-        const users = await this.model.findAll({ where });
+
         return { status: 200, data: users };
     }
 

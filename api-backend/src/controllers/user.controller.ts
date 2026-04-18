@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import UserService from "../services/user.service";
+import { PaginationFilters } from "../types/filters";
+import { UserFilters } from "../types/user.types";
 
 class UserController {
     private userService = new UserService();
@@ -15,7 +17,13 @@ class UserController {
 
     public async getUsers(req: Request, res: Response, next: NextFunction) {
         try {
-            const result = await this.userService.get();
+            const pagination: PaginationFilters = {
+                offset: parseInt(req.query.offset as string) || 0,
+                limit: parseInt(req.query.limit as string) || 10,
+            };
+
+
+            const result = await this.userService.get(pagination);
             return res.status(result.status).json(result.data);
         } catch (error) {
             next(error);
@@ -32,7 +40,7 @@ class UserController {
     }
 
     public async updateUser(req: Request, res: Response, next: NextFunction) {
-        console.log("Updating user with ID:", req.params.id);
+
         try {
             const result = await this.userService.update(req.params.id.toString(), req.body);
             return res.status(result.status).json(result.data);
@@ -43,7 +51,13 @@ class UserController {
 
     public async searchUsers(req: Request, res: Response, next: NextFunction) {
         try {
-            const result = await this.userService.search(req.body as any);
+
+            const pagination: PaginationFilters = {
+                offset: parseInt(req.query.offset as string) || 0,
+                limit: parseInt(req.query.limit as string) || 10,
+            };
+
+            const result = await this.userService.search(req.body as UserFilters, pagination);
             return res.status(result.status).json(result.data);
         } catch (error) {
             next(error);

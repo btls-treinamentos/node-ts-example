@@ -5,7 +5,7 @@ class AuthController {
     private authService = new AuthService();
 
     public async authenticate(req: Request, res: Response, next: NextFunction) {
-        console.log(req)
+
 
         try {
 

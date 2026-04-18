@@ -1,6 +1,8 @@
 import { Operators } from './filters';
 
 export interface UserFilters {
+    id?: number
+    idOper?: Operators
     nome?: string
     nomeOper?: Operators
     email?: string
@@ -8,3 +10,5 @@ export interface UserFilters {
     username?: string
     usernameOper?: Operators
 }
+
+

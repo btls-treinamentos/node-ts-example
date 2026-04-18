@@ -18,19 +18,25 @@ export type Operators =
     | 'notIn'       // NOT IN (lista)
 
 export const operatorMap: Record<Operators, symbol> = {
-    eq:         Op.eq,
-    ne:         Op.ne,
-    gt:         Op.gt,
-    gte:        Op.gte,
-    lt:         Op.lt,
-    lte:        Op.lte,
-    like:       Op.like,
-    notLike:    Op.notLike,
+    eq: Op.eq,
+    ne: Op.ne,
+    gt: Op.gt,
+    gte: Op.gte,
+    lt: Op.lt,
+    lte: Op.lte,
+    like: Op.like,
+    notLike: Op.notLike,
     startsWith: Op.startsWith,
-    endsWith:   Op.endsWith,
-    substring:  Op.substring,
-    between:    Op.between,
+    endsWith: Op.endsWith,
+    substring: Op.substring,
+    between: Op.between,
     notBetween: Op.notBetween,
-    in:         Op.in,
-    notIn:      Op.notIn,
+    in: Op.in,
+    notIn: Op.notIn,
 };
+
+
+export interface PaginationFilters {
+    offset: number;
+    limit: number;
+}
