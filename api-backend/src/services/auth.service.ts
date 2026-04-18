@@ -50,7 +50,7 @@ class AuthService {
             algorithm: 'HS256'
         });
 
-        return { status: 200, data: { message: "Authenticated successfully", token, refreshToken } };
+        return { status: 200, data: { message: "Authenticated successfully", token, refreshToken, user } };
     }
 
     public async refreshToken(oldToken: string) {
