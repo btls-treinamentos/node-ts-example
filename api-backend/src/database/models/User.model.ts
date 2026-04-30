@@ -1,6 +1,7 @@
-import { Model } from "sequelize";
-import db from '.';
+import { BelongsToGetAssociationMixin, Model } from "sequelize";
+import db from '../connection';
 import sequelize from 'sequelize';
+import type Customer from "./Customer.model";
 
 class User extends Model {
     declare id: number;
@@ -8,8 +9,16 @@ class User extends Model {
     declare email: string;
     declare passwordHash: string;
     declare nome: string;
+    declare customerId: number | null;
     declare createdAt: Date;
     declare updatedAt: Date;
+
+    // mixin gerado pelo Sequelize para navegar a associação
+    declare getCustomer: BelongsToGetAssociationMixin<Customer>;
+
+    static associate(models: any) {
+        User.belongsTo(models.Customer, { foreignKey: 'customerId', as: 'customer' });
+    }
 
 }
 
@@ -47,8 +56,15 @@ User.init({
         allowNull: false,
         type: sequelize.DATE,
         defaultValue: sequelize.literal('CURRENT_TIMESTAMP')
-    }
+    },
+    customerId: {
+        type: sequelize.INTEGER,
+        allowNull: true,                 // null = user sem customer vinculado
+        references: { model: 'customers', key: 'id' }
+    },
 }, { sequelize: db, modelName: 'User', tableName: 'users', underscored: true }
 );
+
+
 
 export default User;

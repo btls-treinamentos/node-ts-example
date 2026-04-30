@@ -1,4 +1,4 @@
-import { ModelStatic, CreationAttributes, WhereOptions } from "sequelize";
+import { ModelStatic, CreationAttributes, WhereOptions, ValidationError } from "sequelize";
 import User from "../database/models/User.model";
 import { UserFilters } from "../types/user.types";
 import { operatorMap, PaginationFilters } from "../types/filters";
@@ -39,9 +39,12 @@ class UserService {
         });
 
 
-        const newUser = await this.model.create(user).catch(err => {
-
-            throw new Error("Error creating user");
+        const newUser = await this.model.create(user).catch((error: unknown) => {
+            if (error instanceof ValidationError) {
+                const messages = error.errors.map(e => e.message).join(', ')
+                throw new Error(messages)
+            }
+            throw new Error(`Error creating user: ${(error as Error).message}`);
         });
 
         return { status: 201, data: newUser };
@@ -60,9 +63,12 @@ class UserService {
             });
         }
 
-        await existingUser.update(user).catch(err => {
-            console.error("Error updating user:", err);
-            throw new Error("Error updating user");
+        await existingUser.update(user).catch((error: unknown) => {
+            if (error instanceof ValidationError) {
+                const messages = error.errors.map(e => e.message).join(', ')
+                throw new Error(messages)
+            }
+            throw new Error(`Error updating user: ${(error as Error).message}`);
         });
 
         return { status: 200, data: existingUser };
@@ -89,6 +95,7 @@ class UserService {
             limit: pagination?.limit,
             where: where
         });
+
 
 
         return { status: 200, data: users };
